@@ -7,6 +7,11 @@ use Drupal\node\Entity\Node;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\Tests\BrowserTestBase;
 
+/**
+ * Tests the admin UI changes introduced by the module.
+ *
+ * @group entity_reference_views
+ */
 class AdminUiTest extends BrowserTestBase {
 
   /**
@@ -68,6 +73,7 @@ class AdminUiTest extends BrowserTestBase {
     $form_display = EntityFormDisplay::load('node.article.default');
     $field_tags = $form_display->getComponent('field_tags');
     $field_tags['type'] = 'entity_reference_views_autocomplete';
+    $field_tags['settings']['is_active'] = TRUE;
     $field_tags['settings']['view'] = 'term_list:field_attachment';
     $form_display
       ->setComponent('field_tags', $field_tags)
@@ -110,7 +116,6 @@ class AdminUiTest extends BrowserTestBase {
    */
   public function testsAdminUi() {
     $this->drupalLogin($this->user);
-
     // Visit the node edit page.
     $this->drupalGet('node/' . $this->node->id() . '/edit');
 

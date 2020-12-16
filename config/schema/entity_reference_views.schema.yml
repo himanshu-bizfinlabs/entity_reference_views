@@ -11,3 +11,6 @@ field.widget.settings.entity_reference_views_autocomplete:
     view:
       type: string
       label: 'View'
+    is_active:
+      type: boolean
+      label: 'Is active'
