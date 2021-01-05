@@ -120,9 +120,9 @@ class AdminUiTest extends BrowserTestBase {
     $this->drupalGet('node/' . $this->node->id() . '/edit');
 
     // Check for the view's content.
-    $this->assert->fieldValueEquals('field_tags[0][target_id][target_id]', 'fruits (1)');
+    $this->assert->fieldValueEquals('field_tags[0][target_id]', 'fruits (1)');
     $this->assert->pageTextContainsOnce('A seed-bearing structure in flowering plants formed from the ovary after flowering.');
-    $this->assert->fieldValueEquals('field_tags[1][target_id][target_id]', 'vegetables (2)');
+    $this->assert->fieldValueEquals('field_tags[1][target_id]', 'vegetables (2)');
     $this->assert->pageTextContainsOnce('A plant or part of a plant used as food, such as a cabbage, potato, turnip, or bean.');
   }
 
