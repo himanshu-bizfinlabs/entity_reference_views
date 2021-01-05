@@ -93,7 +93,7 @@ class AutocompleteViewsWidget extends EntityReferenceAutocompleteWidget {
     $base_table = $target_type->getBaseTable();
 
     $current_id = $referenced_entities[$delta]->id();
-    $updated_id = $form_state->getValue($base_table)[$delta]['target_id']['target_id'] ?? 0;
+    $updated_id = $form_state->getValue($base_table)[$delta]['target_id'] ?? 0;
     if (!empty($updated_id) && $current_id !== $updated_id) {
       /* @var $referenced_entities OfferGroup[] */
       $updated_entity = \Drupal::entityTypeManager()
@@ -107,9 +107,7 @@ class AutocompleteViewsWidget extends EntityReferenceAutocompleteWidget {
       return $element;
     }
 
-    $elements = [
-      'target_id' => $element,
-    ];
+    $elements['target_id'] = $element['target_id'];
 
     if (!empty($referenced_entities[$delta]) && !empty($this->getSetting('view'))) {
       [$view_id, $display_id] = explode(':', $this->getSetting('view'));
@@ -131,7 +129,7 @@ class AutocompleteViewsWidget extends EntityReferenceAutocompleteWidget {
       ];
     }
 
-    $elements['target_id']['target_id']['#ajax'] = [
+    $elements['target_id']['#ajax'] = [
       'callback' => [get_class($this), 'ajaxTestFunction'],
       'event' => 'autocompleteclose',
       'wrapper' => 'test-ajax-target',
