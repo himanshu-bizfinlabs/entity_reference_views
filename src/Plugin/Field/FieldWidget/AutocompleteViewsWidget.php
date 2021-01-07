@@ -5,6 +5,9 @@ namespace Drupal\entity_reference_views\Plugin\Field\FieldWidget;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\Plugin\Field\FieldWidget\EntityReferenceAutocompleteWidget;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\node\Entity\Node;
+use Drupal\telus_offer\Entity\Offer;
+use Drupal\telus_offer_group\Entity\OfferGroup;
 use Drupal\views\Views;
 
 /**
@@ -89,21 +92,33 @@ class AutocompleteViewsWidget extends EntityReferenceAutocompleteWidget {
   public function formElement(FieldItemListInterface $items, $delta, array $element, array &$form, FormStateInterface $form_state) {
     $referenced_entities = $items->referencedEntities();
     $element = parent::formElement($items, $delta, $element, $form, $form_state);
+    $target_type = $referenced_entities[$delta]->getEntityType();
+    $base_table = $target_type->getBaseTable();
+
+    $current_id = $referenced_entities[$delta]->id();
+    $updated_id = $form_state->getValue($base_table)[$delta]['target_id'] ?? 0;
+    if (!empty($updated_id) && $current_id !== $updated_id) {
+      /* @var $referenced_entities OfferGroup[] */
+      $updated_entity = \Drupal::entityTypeManager()
+        ->getStorage($target_type->id())
+        ->load($updated_id);
+
+      $referenced_entities[$delta] = $updated_entity;
+    }
 
     if (empty($this->getSetting('is_active'))) {
       return $element;
     }
 
-    $elements = [
-      'target_id' => $element,
-    ];
+    $elements['target_id'] = $element['target_id'];
 
     if (!empty($referenced_entities[$delta]) && !empty($this->getSetting('view'))) {
       [$view_id, $display_id] = explode(':', $this->getSetting('view'));
-      $view = Views::getView($view_id);
-      if (!$view) {
+
+      if (empty($view = Views::getView($view_id))) {
         return $elements;
       }
+
       $args = [$referenced_entities[$delta]->id()];
       $elements['table'] = [
         '#type' => 'view',
@@ -112,10 +127,25 @@ class AutocompleteViewsWidget extends EntityReferenceAutocompleteWidget {
         '#arguments' => $args,
         '#embed' => TRUE,
         '#view' => $view,
+        '#prefix' => '<div id="test-ajax-target">',
+        '#suffix' => '</div>',
       ];
     }
 
+    $elements['target_id']['#ajax'] = [
+      'callback' => [get_class($this), 'ajaxTestFunction'],
+      'event' => 'autocompleteclose',
+      'wrapper' => 'test-ajax-target',
+    ];
+
     return $elements;
+  }
+
+  /**
+   * Update the table view element with new form input input.
+   */
+  public function ajaxTestFunction(array $form, FormStateInterface $form_state) {
+    return $form['offer_group']['widget'][0]['table'];
   }
 
   protected function getViewsList() {
