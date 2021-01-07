@@ -2,12 +2,10 @@
 
 namespace Drupal\entity_reference_views\Plugin\Field\FieldWidget;
 
+use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\Plugin\Field\FieldWidget\EntityReferenceAutocompleteWidget;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\node\Entity\Node;
-use Drupal\telus_offer\Entity\Offer;
-use Drupal\telus_offer_group\Entity\OfferGroup;
 use Drupal\views\Views;
 
 /**
@@ -90,36 +88,33 @@ class AutocompleteViewsWidget extends EntityReferenceAutocompleteWidget {
    * {@inheritdoc}
    */
   public function formElement(FieldItemListInterface $items, $delta, array $element, array &$form, FormStateInterface $form_state) {
-    $referenced_entities = $items->referencedEntities();
     $element = parent::formElement($items, $delta, $element, $form, $form_state);
-    $target_type = $referenced_entities[$delta]->getEntityType();
-    $base_table = $target_type->getBaseTable();
-
-    $current_id = $referenced_entities[$delta]->id();
-    $updated_id = $form_state->getValue($base_table)[$delta]['target_id'] ?? 0;
-    if (!empty($updated_id) && $current_id !== $updated_id) {
-      /* @var $referenced_entities OfferGroup[] */
-      $updated_entity = \Drupal::entityTypeManager()
-        ->getStorage($target_type->id())
-        ->load($updated_id);
-
-      $referenced_entities[$delta] = $updated_entity;
-    }
+    $referenced_entities = $items->referencedEntities();
 
     if (empty($this->getSetting('is_active'))) {
       return $element;
     }
 
+    // See the difference between elements and element.
     $elements['target_id'] = $element['target_id'];
 
-    if (!empty($referenced_entities[$delta]) && !empty($this->getSetting('view'))) {
+    if (!empty($this->getSetting('view'))) {
       [$view_id, $display_id] = explode(':', $this->getSetting('view'));
 
       if (empty($view = Views::getView($view_id))) {
         return $elements;
       }
+      $args = [];
+      if (!empty($referenced_entities[$delta])) {
+        $args = [$referenced_entities[$delta]->id()];
+      }
 
-      $args = [$referenced_entities[$delta]->id()];
+      // Make the wrapper element specific, so that more than one element could
+      // exist on a page.
+      // Note: we can't use Html::UniqueId() here as it wouldn't work once the
+      // old ID has been replaced.
+      $wrapper_id = 'efv-' . $items->getName() . '-ajax-target';
+
       $elements['table'] = [
         '#type' => 'view',
         '#name' => $view->storage->id(),
@@ -127,16 +122,16 @@ class AutocompleteViewsWidget extends EntityReferenceAutocompleteWidget {
         '#arguments' => $args,
         '#embed' => TRUE,
         '#view' => $view,
-        '#prefix' => '<div id="test-ajax-target">',
+        '#prefix' => '<div id="' . $wrapper_id . '">',
         '#suffix' => '</div>',
       ];
+      $elements['target_id']['#ajax'] = [
+        'callback' => [get_class($this), 'ajaxRefresh'],
+        // This event covers add and modify case. But not delete case.
+        'event' => 'autocompleteclose',
+        'wrapper' => $wrapper_id,
+      ];
     }
-
-    $elements['target_id']['#ajax'] = [
-      'callback' => [get_class($this), 'ajaxTestFunction'],
-      'event' => 'autocompleteclose',
-      'wrapper' => 'test-ajax-target',
-    ];
 
     return $elements;
   }
@@ -144,8 +139,24 @@ class AutocompleteViewsWidget extends EntityReferenceAutocompleteWidget {
   /**
    * Update the table view element with new form input input.
    */
-  public function ajaxTestFunction(array $form, FormStateInterface $form_state) {
-    return $form['offer_group']['widget'][0]['table'];
+  public function ajaxRefresh(array $form, FormStateInterface $form_state) {
+    $trigger_element = $form_state->getTriggeringElement();
+    // Get the new entity ID from the form states via #parents.
+    $values = $form_state->getValues();
+    $referenced_id = NestedArray::getValue($values, $trigger_element['#parents']);
+
+    // Use #array_parents to get the table element in the form.
+    $parents = $trigger_element['#array_parents'];
+    // Remove the autocomplete field as the table is in the same level.
+    array_pop($parents);
+    // Add the table to the parents.
+    $parents[] = 'table';
+    $element = NestedArray::getValue($form, $parents);
+
+    // Attach the new reference as argument to the view.
+    $element['#arguments'] = [$referenced_id];
+
+    return $element;
   }
 
   protected function getViewsList() {
