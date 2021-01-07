@@ -36,6 +36,9 @@ class AutocompleteViewsWidget extends EntityReferenceAutocompleteWidget {
    */
   public function settingsForm(array $form, FormStateInterface $form_state) {
     $element = parent::settingsForm($form, $form_state);
+    $type = $this->getFieldSetting('target_type');
+    $field_def = $this->fieldDefinition;
+    $field_name = $field_def->getName();
 
     $element['is_active'] = [
       '#type' => 'checkbox',
@@ -50,7 +53,7 @@ class AutocompleteViewsWidget extends EntityReferenceAutocompleteWidget {
       '#default_value' => $this->getSetting('view'),
       '#states' => [
         'visible' => [
-          ':input[name="fields[offer_group][settings_edit_form][settings][is_active]"]' => ['checked' => TRUE],
+          ':input[name="fields[' . $field_name . '][settings_edit_form][settings][is_active]"]' => ['checked' => TRUE],
         ],
       ],
     ];
