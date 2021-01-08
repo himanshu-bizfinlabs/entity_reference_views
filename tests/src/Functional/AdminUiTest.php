@@ -73,7 +73,6 @@ class AdminUiTest extends BrowserTestBase {
     $form_display = EntityFormDisplay::load('node.article.default');
     $field_tags = $form_display->getComponent('field_tags');
     $field_tags['type'] = 'entity_reference_views_autocomplete';
-    $field_tags['settings']['is_active'] = TRUE;
     $field_tags['settings']['view'] = 'term_list:field_attachment';
     $form_display
       ->setComponent('field_tags', $field_tags)

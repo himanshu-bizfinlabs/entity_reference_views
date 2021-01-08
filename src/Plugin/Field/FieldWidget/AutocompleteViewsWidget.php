@@ -28,7 +28,6 @@ class AutocompleteViewsWidget extends EntityReferenceAutocompleteWidget {
   public static function defaultSettings() {
     return [
         'view' => NULL,
-        'is_active' => FALSE,
       ] + parent::defaultSettings();
   }
 
@@ -37,26 +36,12 @@ class AutocompleteViewsWidget extends EntityReferenceAutocompleteWidget {
    */
   public function settingsForm(array $form, FormStateInterface $form_state) {
     $element = parent::settingsForm($form, $form_state);
-    $type = $this->getFieldSetting('target_type');
-    $field_def = $this->fieldDefinition;
-    $field_name = $field_def->getName();
-
-    $element['is_active'] = [
-      '#type' => 'checkbox',
-      '#title' => $this->t('Display corresponding view'),
-      '#default_value' => !empty($this->getSetting('is_active')),
-    ];
 
     $element['view'] = [
       '#type' => 'select',
       '#options' => $this->getViewsList(),
       '#title' => $this->t('View'),
       '#default_value' => $this->getSetting('view'),
-      '#states' => [
-        'visible' => [
-          ':input[name="fields[' . $field_name . '][settings_edit_form][settings][is_active]"]' => ['checked' => TRUE],
-        ],
-      ],
     ];
 
     return $element;
@@ -67,12 +52,6 @@ class AutocompleteViewsWidget extends EntityReferenceAutocompleteWidget {
    */
   public function settingsSummary() {
     $summary = parent::settingsSummary();
-    if (empty($this->getSetting('is_active'))) {
-      $summary[] = t('View display is not active');
-      return $summary;
-    }
-
-    $summary[] = t('View display is active');
     $view_id = $this->getSetting('view');
 
     if (empty($view_id)) {
@@ -90,10 +69,6 @@ class AutocompleteViewsWidget extends EntityReferenceAutocompleteWidget {
   public function formElement(FieldItemListInterface $items, $delta, array $element, array &$form, FormStateInterface $form_state) {
     $element = parent::formElement($items, $delta, $element, $form, $form_state);
     $referenced_entities = $items->referencedEntities();
-
-    if (empty($this->getSetting('is_active'))) {
-      return $element;
-    }
 
     // See the difference between elements and element.
     $elements['target_id'] = $element['target_id'];
