@@ -11,6 +11,11 @@ field.widget.settings.entity_reference_views_autocomplete:
     view:
       type: string
       label: 'View'
-    is_active:
-      type: boolean
-      label: 'Is active'
+
+field.widget.settings.entity_reference_views_select2:
+  type: field.widget.settings.entity_reference_views_select2
+  label: 'Entity reference select2 display format settings'
+  mapping:
+    view:
+      type: string
+      label: 'View'
