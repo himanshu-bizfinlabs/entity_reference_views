@@ -71,7 +71,7 @@ class Select2ViewsWidget extends Select2EntityReferenceWidget {
     $referenced_entities = $items->referencedEntities();
 
     // See the difference between elements and element.
-    $elements['target_id'] = $element['target_id'];
+    $elements['parent_widget'] = $element;
 
     if (!empty($this->getSetting('view'))) {
       [$view_id, $display_id] = explode(':', $this->getSetting('view'));
@@ -100,10 +100,10 @@ class Select2ViewsWidget extends Select2EntityReferenceWidget {
         '#prefix' => '<div id="' . $wrapper_id . '">',
         '#suffix' => '</div>',
       ];
-      $elements['target_id']['#ajax'] = [
+
+      $elements['parent_widget']['#ajax'] = [
         'callback' => [get_class($this), 'ajaxRefresh'],
-        // This event covers add and modify case. But not delete case.
-        'event' => 'autocompleteclose',
+        'event' => 'change',
         'wrapper' => $wrapper_id,
       ];
     }
@@ -129,7 +129,7 @@ class Select2ViewsWidget extends Select2EntityReferenceWidget {
     $element = NestedArray::getValue($form, $parents);
 
     // Attach the new reference as argument to the view.
-    $element['#arguments'] = [$referenced_id];
+    $element['#arguments'] = [$referenced_id[0]['target_id']];
 
     return $element;
   }
