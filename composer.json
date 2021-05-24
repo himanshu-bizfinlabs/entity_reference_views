@@ -4,11 +4,14 @@
     "description": "Provides functionality for entity reference field type value to render using views.",
     "homepage": "http://drupal.org/project/entity_reference_views",
     "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/select2": "^1"
+    },
     "authors": [
         {
             "name": "Vijaya Chandran Mani (vijaycs85)",
             "homepage": "https://www.drupal.org/u/vijaycs85",
-            "role": "Maintainer"
+            "role": "Creator, Maintainer"
         },
         {
             "name": "Parker Brown (pbrown063)",
