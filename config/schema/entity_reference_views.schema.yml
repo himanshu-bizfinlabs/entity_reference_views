@@ -13,7 +13,7 @@ field.widget.settings.entity_reference_views_autocomplete:
       label: 'View'
 
 field.widget.settings.entity_reference_views_select2:
-  type: field.widget.settings.entity_reference_select2
+  type: field.widget.settings.select2_entity_reference
   label: 'Entity reference select2 display format settings'
   mapping:
     view:
