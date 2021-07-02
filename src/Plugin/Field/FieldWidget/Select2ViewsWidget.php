@@ -112,6 +112,13 @@ class Select2ViewsWidget extends Select2EntityReferenceWidget {
   }
 
   /**
+   * {@inheritdoc}
+   */
+  public function massageFormValues(array $values, array $form, FormStateInterface $form_state) {
+    return $values['parent_widget'];
+  }
+
+  /**
    * Update the table view element with new form input input.
    */
   public function ajaxRefresh(array $form, FormStateInterface $form_state) {
