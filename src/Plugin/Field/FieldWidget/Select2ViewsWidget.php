@@ -121,11 +121,8 @@ class Select2ViewsWidget extends Select2EntityReferenceWidget {
   /**
    * Update the table view element with new form input input.
    */
-  public function ajaxRefresh(array $form, FormStateInterface $form_state) {
+  public static function ajaxRefresh(array $form, FormStateInterface $form_state) {
     $trigger_element = $form_state->getTriggeringElement();
-    // Get the new entity ID from the form states via #parents.
-    $values = $form_state->getValues();
-    $referenced_id = NestedArray::getValue($values, $trigger_element['#parents']);
 
     // Use #array_parents to get the table element in the form.
     $parents = $trigger_element['#array_parents'];
@@ -135,8 +132,13 @@ class Select2ViewsWidget extends Select2EntityReferenceWidget {
     $parents[] = 'table';
     $element = NestedArray::getValue($form, $parents);
 
-    // Attach the new reference as argument to the view.
-    $element['#arguments'] = [$referenced_id[0]['target_id']];
+    // Get the new entity ID from the form states via #parents.
+    $values = $form_state->getValues();
+    $referenced_id = NestedArray::getValue($values, $trigger_element['#parents']);
+    if (isset($referenced_id[0]['target_id'])) {
+      // Attach the new reference as argument to the view.
+      $element['#arguments'] = [$referenced_id[0]['target_id']];
+    }
 
     return $element;
   }

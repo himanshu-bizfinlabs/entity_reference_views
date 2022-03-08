@@ -19,7 +19,7 @@ class AdminUiTest extends BrowserTestBase {
    *
    * @var string[]
    */
-  public static $modules = ['entity_reference_views_test'];
+  protected static $modules = ['entity_reference_views_test'];
 
   /**
    * {@inheritdoc}
