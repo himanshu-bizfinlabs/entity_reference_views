@@ -25,7 +25,7 @@ class Select2ViewsWidget extends Select2EntityReferenceWidget {
   /**
    * {@inheritdoc}
    */
-  public static function defaultSettings() {
+  public static function defaultSettings(): array {
     return [
         'view' => NULL,
       ] + parent::defaultSettings();
@@ -34,7 +34,7 @@ class Select2ViewsWidget extends Select2EntityReferenceWidget {
   /**
    * {@inheritdoc}
    */
-  public function settingsForm(array $form, FormStateInterface $form_state) {
+  public function settingsForm(array $form, FormStateInterface $form_state): array {
     $element = parent::settingsForm($form, $form_state);
 
     $element['view'] = [
@@ -50,7 +50,7 @@ class Select2ViewsWidget extends Select2EntityReferenceWidget {
   /**
    * {@inheritdoc}
    */
-  public function settingsSummary() {
+  public function settingsSummary(): array {
     $summary = parent::settingsSummary();
     $view_id = $this->getSetting('view');
 
@@ -66,7 +66,7 @@ class Select2ViewsWidget extends Select2EntityReferenceWidget {
   /**
    * {@inheritdoc}
    */
-  public function formElement(FieldItemListInterface $items, $delta, array $element, array &$form, FormStateInterface $form_state) {
+  public function formElement(FieldItemListInterface $items, $delta, array $element, array &$form, FormStateInterface $form_state): array {
     $element = parent::formElement($items, $delta, $element, $form, $form_state);
     $referenced_entities = $items->referencedEntities();
 
