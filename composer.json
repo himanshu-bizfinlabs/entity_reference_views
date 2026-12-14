@@ -5,7 +5,7 @@
     "homepage": "http://drupal.org/project/entity_reference_views",
     "license": "GPL-2.0-or-later",
     "require": {
-        "drupal/select2": "^1"
+        "drupal/select2": "^1 || ^2"
     },
     "authors": [
         {
